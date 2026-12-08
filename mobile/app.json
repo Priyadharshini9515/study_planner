@@ -4,7 +4,13 @@
     "slug": "student-study-planner",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#044CE8"
+    },
     "platforms": [
       "ios",
       "android",
@@ -12,10 +18,17 @@
     ],
     "android": {
       "package": "com.studyplanner.studentapp",
-      "versionCode": 1
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#044CE8"
+      }
     },
     "ios": {
       "bundleIdentifier": "com.studyplanner.studentapp"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-asset",
