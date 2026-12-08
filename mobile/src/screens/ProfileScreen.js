@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Linking,
+  Modal,
   ScrollView,
   StyleSheet,
   Switch,
@@ -17,10 +19,39 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { FormModal } from '../components/FormModal';
 import { FormField } from '../components/FormField';
 import { ConfirmModal } from '../components/ConfirmModal';
+import { API_BASE_URL } from '../services/apiClient';
 import { showAlert } from '../utils/dialogs';
 import { RADIUS, SPACING } from '../theme/theme';
 
 const REMINDERS_KEY = '@study_planner_reminders_enabled';
+const PRIVACY_POLICY_URL = `${API_BASE_URL.replace(/\/api$/, '')}/privacy-policy`;
+
+const PRIVACY_SECTIONS = [
+  {
+    title: '1. Information We Collect',
+    body: 'We collect your account details (name, email, hashed password, optional course, semester, and daily study goal), the academic planning items you create (subjects, syllabus topics, study schedules, goals, assignments, exams, notes, and focus logs), and local device preferences (theme, reminders, and session token).',
+  },
+  {
+    title: '2. How We Use Information',
+    body: 'Your information is used solely to authenticate your account, sync your study schedules, calculate study progress, and display your deadlines and weekly activity charts.',
+  },
+  {
+    title: '3. No Third-Party Sharing, Ads, or AI',
+    body: 'Student Study Planner does not include third-party advertising SDKs, behavioral tracking, or external AI APIs. We never sell, rent, or trade your personal data.',
+  },
+  {
+    title: '4. Data Security & Retention',
+    body: 'App-to-server traffic uses HTTPS encryption and passwords are stored as bcrypt hashes in MongoDB. Your data is kept while your account remains active.',
+  },
+  {
+    title: '5. Data Deletion & User Rights',
+    body: 'You can edit or delete subjects, schedules, goals, assignments, exams, and notes directly inside the app anytime, or request full account deletion via our support page on GitHub.',
+  },
+  {
+    title: '6. Policy Updates',
+    body: 'We may update this Privacy Policy periodically. Any updates are published with a revised effective date on our hosted Privacy Policy page.',
+  },
+];
 
 export function ProfileScreen() {
   const { user, updateProfile, logout } = useAuth();
@@ -33,8 +64,17 @@ export function ProfileScreen() {
 
   const [editProfileModal, setEditProfileModal] = useState(false);
   const [goalModal, setGoalModal] = useState(false);
+  const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  async function openOnlinePrivacyPolicy() {
+    try {
+      await Linking.openURL(PRIVACY_POLICY_URL);
+    } catch {
+      showAlert('Privacy Policy', `Visit:\n${PRIVACY_POLICY_URL}`);
+    }
+  }
 
   useEffect(() => {
     AsyncStorage.getItem(REMINDERS_KEY).then((val) => {
@@ -153,6 +193,22 @@ export function ProfileScreen() {
 
           <TouchableOpacity
             style={[styles.menuRow, { borderTopWidth: 1, borderTopColor: colors.border }]}
+            onPress={() => setPrivacyModalOpen(true)}
+          >
+            <View style={[styles.menuIcon, { backgroundColor: colors.primaryLight }]}>
+              <Ionicons name="shield-checkmark-outline" size={19} color={colors.primary} />
+            </View>
+            <View style={styles.menuBody}>
+              <Text style={[styles.menuLabel, { color: colors.text }]}>Privacy Policy</Text>
+              <Text style={[styles.menuSub, { color: colors.textMuted }]}>
+                How your study data is protected
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textLight} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.menuRow, { borderTopWidth: 1, borderTopColor: colors.border }]}
             onPress={() => setLogoutModalOpen(true)}
           >
             <View style={[styles.menuIcon, { backgroundColor: colors.dangerLight }]}>
@@ -189,6 +245,72 @@ export function ProfileScreen() {
           keyboardType="numeric"
         />
       </FormModal>
+
+      <Modal
+        visible={privacyModalOpen}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setPrivacyModalOpen(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.privacySheet, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.privacyHeader, { borderBottomColor: colors.border }]}>
+              <View style={styles.privacyHeaderTitleWrap}>
+                <Ionicons name="shield-checkmark" size={20} color={colors.primary} />
+                <Text style={[styles.privacyHeaderTitle, { color: colors.text }]}>Privacy Policy</Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setPrivacyModalOpen(false)}
+                style={styles.privacyCloseBtn}
+              >
+                <Ionicons name="close" size={22} color={colors.textMuted} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={styles.privacyBody} contentContainerStyle={styles.privacyBodyContent}>
+              <View style={[styles.privacyMetaBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Text style={[styles.privacyMetaText, { color: colors.text }]}>
+                  Student Study Planner (StudyFlow)
+                </Text>
+                <Text style={[styles.privacyMetaSub, { color: colors.textMuted }]}>
+                  Effective Date: December 8, 2026
+                </Text>
+              </View>
+
+              <Text style={[styles.privacyIntro, { color: colors.textMuted }]}>
+                We respect your privacy and collect only what is needed to run your personal study planner.
+              </Text>
+
+              {PRIVACY_SECTIONS.map((section) => (
+                <View key={section.title} style={styles.privacySection}>
+                  <Text style={[styles.privacySectionTitle, { color: colors.text }]}>
+                    {section.title}
+                  </Text>
+                  <Text style={[styles.privacySectionBody, { color: colors.textMuted }]}>
+                    {section.body}
+                  </Text>
+                </View>
+              ))}
+            </ScrollView>
+
+            <View style={[styles.privacyFooter, { borderTopColor: colors.border }]}>
+              <TouchableOpacity
+                style={[styles.privacyLinkBtn, { borderColor: colors.primary }]}
+                onPress={openOnlinePrivacyPolicy}
+              >
+                <Ionicons name="open-outline" size={16} color={colors.primary} />
+                <Text style={[styles.privacyLinkText, { color: colors.primary }]}>Open Full Page</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.privacyDoneBtn, { backgroundColor: colors.primary }]}
+                onPress={() => setPrivacyModalOpen(false)}
+              >
+                <Text style={styles.privacyDoneText}>Done</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       <ConfirmModal
         visible={logoutModalOpen}
@@ -234,4 +356,66 @@ const styles = StyleSheet.create({
   menuBody: { flex: 1 },
   menuLabel: { flex: 1, fontSize: 15, fontWeight: '700' },
   menuSub: { fontSize: 12, marginTop: 1 },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    justifyContent: 'flex-end',
+  },
+  privacySheet: {
+    borderTopLeftRadius: RADIUS.lg,
+    borderTopRightRadius: RADIUS.lg,
+    borderTopWidth: 1,
+    maxHeight: '85%',
+  },
+  privacyHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    borderBottomWidth: 1,
+  },
+  privacyHeaderTitleWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  privacyHeaderTitle: { fontSize: 17, fontWeight: '800' },
+  privacyCloseBtn: { padding: 4 },
+  privacyBody: { paddingHorizontal: SPACING.lg },
+  privacyBodyContent: { paddingVertical: SPACING.md, paddingBottom: SPACING.lg },
+  privacyMetaBox: {
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+  },
+  privacyMetaText: { fontSize: 14, fontWeight: '700' },
+  privacyMetaSub: { fontSize: 12, marginTop: 2 },
+  privacyIntro: { fontSize: 13, lineHeight: 20, marginBottom: SPACING.md },
+  privacySection: { marginBottom: SPACING.md },
+  privacySectionTitle: { fontSize: 14, fontWeight: '700', marginBottom: 4 },
+  privacySectionBody: { fontSize: 13, lineHeight: 19 },
+  privacyFooter: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    borderTopWidth: 1,
+  },
+  privacyLinkBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderRadius: RADIUS.md,
+    paddingVertical: 12,
+  },
+  privacyLinkText: { fontSize: 14, fontWeight: '700' },
+  privacyDoneBtn: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: RADIUS.md,
+    paddingVertical: 12,
+  },
+  privacyDoneText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
 });
