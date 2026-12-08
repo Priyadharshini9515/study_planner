@@ -257,4 +257,12 @@ describe('Student Study Planner API', () => {
       .set('Authorization', `Bearer ${token}`);
     assert.equal(delSubject.status, 200);
   });
+
+  it('serves the public privacy policy HTML page', async () => {
+    const res = await request(app).get('/privacy-policy');
+    assert.equal(res.status, 200);
+    assert.match(res.headers['content-type'], /text\/html/);
+    assert.match(res.text, /Privacy Policy/);
+    assert.match(res.text, /com\.studyplanner\.studentapp/);
+  });
 });

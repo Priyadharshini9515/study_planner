@@ -16,6 +16,7 @@ const assignmentRoutes = require('./routes/assignments');
 const examRoutes = require('./routes/exams');
 const noteRoutes = require('./routes/notes');
 const focusRoutes = require('./routes/focus');
+const privacyRoutes = require('./routes/privacy');
 
 function createApp() {
   const app = express();
@@ -32,6 +33,7 @@ function createApp() {
     });
   });
 
+  app.use('/', privacyRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/dashboard', authMiddleware, dashboardRoutes);
   app.use('/api/subjects', authMiddleware, subjectRoutes);
