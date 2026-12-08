@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Student Study Planner",
+    "slug": "student-study-planner",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "android": {
+      "package": "com.studyplanner.studentapp",
+      "versionCode": 1
+    },
+    "ios": {
+      "bundleIdentifier": "com.studyplanner.studentapp"
+    },
+    "plugins": [
+      "expo-asset",
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "4cead82a-4007-4271-880d-2fcb6e4a5e4b"
+      }
+    },
+    "owner": "priyadharshini_g"
+  }
+}
