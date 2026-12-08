@@ -263,6 +263,6 @@ describe('Student Study Planner API', () => {
     assert.equal(res.status, 200);
     assert.match(res.headers['content-type'], /text\/html/);
     assert.match(res.text, /Privacy Policy/);
-    assert.match(res.text, /com\.studyplanner\.studentapp/);
+    assert.match(res.text, /com\.priyadharshini9515\.studyflow/);
   });
 });

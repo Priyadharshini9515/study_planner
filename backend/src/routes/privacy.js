@@ -35,7 +35,7 @@ const PRIVACY_HTML = `<!DOCTYPE html>
     <h1>Privacy Policy</h1>
     <p class="meta">
       <strong>Application:</strong> Student Study Planner (StudyFlow)<br />
-      <strong>Package Name:</strong> com.studyplanner.studentapp<br />
+      <strong>Package Name:</strong> com.priyadharshini9515.studyflow<br />
       <strong>Effective Date:</strong> December 8, 2026
     </p>
 
